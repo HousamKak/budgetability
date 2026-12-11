@@ -37,3 +37,7 @@ Budget.xlsx
 
 # The mobile app lives in its own repository (HousamKak/budgetability-mobile)
 budgetability-mobile/
+
+# Dev runner state (dev.mjs)
+.claude/dev-pids.json
+.claude/logs/

@@ -1,0 +1,33 @@
+{
+  "services": [
+    {
+      "name": "supabase",
+      "cwd": ".",
+      "start": "npm run supabase:start",
+      "port": 54321,
+      "health": "http://127.0.0.1:54321/rest/v1/",
+      "healthTimeout": 180,
+      "stop": "npm run supabase:stop"
+    },
+    {
+      "name": "web",
+      "cwd": ".",
+      "start": "npm run dev",
+      "port": 5173,
+      "health": "http://localhost:5173",
+      "match": "vite",
+      "stop": "port"
+    }
+  ],
+  "build": {
+    "web": "npm run build",
+    "web-dev": "npm run build:dev",
+    "mcp": "cd mcp-supabase && npm run build",
+    "mcp-test": "cd mcp-supabase && npm test"
+  },
+  "live": {
+    "site": "https://www.budgetability.app (GitHub Pages from main)",
+    "mcp": "budgetability-live, spawned by H, http://127.0.0.1:3830/budgetability-live/mcp"
+  },
+  "notes": "The local .env points VITE_SUPABASE_URL at the local Supabase (127.0.0.1:54321, studio 54323, db 54322). supabase start needs Docker Desktop and the Supabase CLI on PATH (not installed on 2026-12-11); it starts containers and exits, so stop it with npm run supabase:stop, not by PID. Vite uses its default port 5173 (vite.config.ts sets none). Never kill all node. Stop by recorded PID or the port owner."
+}
