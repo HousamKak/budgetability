@@ -37,30 +37,69 @@ the production project).
 
 The server performs the same operations as the apps' `data-service.ts`:
 balance effects flow through `account_transactions` rows, and the database
-triggers (`update_account_balances`, `update_savings_goal_amount`,
-`reverse_account_balances_on_delete`) maintain account balances and savings
-progress. Allocation rows are written before their balance transaction —
-the same ordering fix the apps received.
+triggers maintain the per-currency `account_balances` and savings progress.
+Allocation rows are written before their balance transaction, the same ordering
+fix the apps received.
+
+Money rules:
+
+- **Every movement names its currency.** The balance trigger reads a null
+  currency as USD, so the server refuses to write one. `currency` defaults to
+  the account's primary and must be one the account holds.
+- **Planning figures are in the base currency.** `expenses.amount`, plans,
+  budgets, allocations, savings and the forecast are base. What was really paid
+  is snapshotted in `original_amount`, `original_currency` and `exchange_rate`.
+- **Refunds return exactly what was taken**, in the currency it left, whatever
+  the rates are now.
+- **Unfunded payments are refused**, as in the app's dialogs: expenses, plan
+  payments, transfers, allocations and contributions. The error says what else
+  the wallet holds. `allowNegative: true` overdraws on purpose.
+- **Future-month expenses are refused**: create a plan instead.
+
+Differences from the app, on purpose:
+
+- `update_expense` leaves the ledger alone unless the paid amount, currency or
+  account changes. The app replays a refund and deduction on every edit.
+- `update_expense` takes `amount` in the currency the expense was paid in, since
+  no dialog is pre-filling a matching pair. Pass `currency` to change it.
+- Moving an expense's or plan's date to another month moves its `month_key` too.
+- `clear_month` and `delete_account` are dry runs unless `apply: true`.
 
 ## Tools
 
-| Tool | What it does |
+| Area | Tools |
 |---|---|
-| `get_month_summary` | Budget, spent, planned, left now / left after, category breakdown |
-| `set_budget` | Set a month's budget |
-| `list_expenses` / `add_expense` / `update_expense` / `delete_expense` | Expense CRUD with automatic account-balance effects |
-| `search_expenses` | Cross-month text search |
-| `list_plans` / `add_plan` / `mark_plan_paid` / `delete_plan` | Planner; mark-paid converts plan → expense (future months blocked) |
-| `list_categories` / `create_category` | Category management |
-| `list_accounts` / `create_account` / `deposit` / `transfer` | Envelope accounts |
-| `list_transactions` / `undo_transaction` | History; undo deposits/transfers with balance reversal |
-| `allocate_to_budget` | Move account money into a month's budget |
-| `list_savings_goals` / `create_savings_goal` / `contribute_to_goal` | Savings goals with progress |
-| `list_forecast_flows` / `add_forecast_flow` | Cash-flow forecast entries |
+| Months | `get_month_summary`, `set_budget`, `list_budgets`, `clear_month`, `get_account_month_snapshot` |
+| Expenses | `list_expenses`, `add_expense`, `update_expense`, `delete_expense`, `search_expenses` |
+| Plans | `list_plans`, `add_plan`, `update_plan`, `mark_plan_paid`, `delete_plan` |
+| Drafts | `list_drafts`, `add_draft`, `update_draft`, `delete_draft`, `clear_all_drafts` |
+| Categories | `list_categories`, `create_category`, `update_category`, `delete_category`, `reorder_categories`, `seed_default_categories`, `normalize_expense_categories` |
+| Accounts | `list_accounts`, `create_account`, `update_account`, `set_default_account`, `delete_account` |
+| Account groups | `list_account_groups`, `create_account_group`, `update_account_group`, `delete_account_group`, `set_account_groups` |
+| Money movement | `deposit`, `transfer`, `list_transactions`, `undo_transaction` |
+| Allocations | `list_budget_allocations`, `allocate_to_budget`, `update_budget_allocation`, `remove_budget_allocation` |
+| Savings | `list_savings_goals`, `create_savings_goal`, `update_savings_goal`, `delete_savings_goal`, `contribute_to_goal`, `list_savings_contributions`, `upload_savings_goal_image`, `delete_savings_goal_image` |
+| Currency | `get_currency_settings`, `set_exchange_rate`, `set_base_currency` |
+| Spreadsheet | `list_spreadsheet_entries`, `set_spreadsheet_entry`, `remove_spreadsheet_entry` |
+| Forecast | `list_forecast_flows`, `add_forecast_flow`, `add_forecast_flows`, `update_forecast_flow`, `delete_forecast_flow`, `set_forecast_link`, `list_pickable_expenses`, `set_flow_members`, `evaluate_forecast_rules`, `get_forecast_opening_balance`, `set_forecast_opening_balance` |
 
-Months are `"YYYY-MM"` and default to the current month. **These tools write
-to your real data** — there is no sandbox; prefer the `backend/` system for
-experiments.
+Months are `"YYYY-MM"`. **These tools write to your real data**: there is no
+sandbox on the live server.
+
+Not exposed, because the apps don't use them either: `profiles` and `audit_logs`.
+
+## Tests
+
+```bash
+npm test
+```
+
+Builds the server and drives it end to end over stdio against a throwaway
+database: PGlite running the repo's real migrations, triggers and constraints,
+behind a small local stand-in for the Supabase HTTP APIs. It never contacts
+production. The suite fails if any tool goes unexercised. Row-level security and
+real storage are not covered, because the stand-in connects as a superuser and
+fakes the storage API.
 
 ## Registry self-registration
 
