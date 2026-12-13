@@ -11,7 +11,6 @@ import { ProfilePanel } from './components/ProfilePanel'
 import { EmailConfirmation } from './components/EmailConfirmation'
 import { EmailVerificationWaiting } from './components/EmailVerificationWaiting'
 import { ResetPassword } from './components/ResetPassword'
-import { OAuthConsent } from './components/OAuthConsent'
 
 // Heavy, non-default routes are code-split so the main bundle stays small
 const Analytics = lazy(() => import('./components/Analytics'))
@@ -49,7 +48,6 @@ function App() {
               <Route path="/auth/confirm" element={<EmailConfirmation />} />
               <Route path="/auth/verify-email" element={<EmailVerificationWaiting />} />
               <Route path="/auth/reset-password" element={<ResetPassword />} />
-              <Route path="/oauth/consent" element={<OAuthConsent />} />
             </Routes>
           </Suspense>
         </div>
