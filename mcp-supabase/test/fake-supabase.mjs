@@ -270,6 +270,19 @@ export async function startFakeSupabase() {
           );
           return;
         }
+        if (url.pathname === "/auth/v1/user") {
+          // Only the token this fake hands out is valid; anything else is a 401, like real Auth.
+          if (req.headers.authorization !== "Bearer test-token") {
+            res.writeHead(401, { "content-type": "application/json" });
+            res.end(JSON.stringify({ code: 401, error_code: "bad_jwt", msg: "invalid JWT" }));
+            return;
+          }
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(
+            JSON.stringify({ id: TEST_USER_ID, aud: "authenticated", email: "test@example.invalid", app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() }),
+          );
+          return;
+        }
         if (url.pathname.startsWith("/storage/v1/object/")) {
           const key = url.pathname.replace("/storage/v1/object/", "");
           if (req.method === "DELETE") {
