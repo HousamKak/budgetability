@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Run the HTTP MCP endpoint locally under Node (tests and local trials).
- * Production runs the same handler in the Supabase Edge Function.
+ * Not deployed anywhere; see http.ts.
  *
  * Env: PORT (default 3840), MCP_RESOURCE_URL (default http://127.0.0.1:PORT/mcp),
  * plus SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY as for the stdio server.

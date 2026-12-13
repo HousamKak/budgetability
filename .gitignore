@@ -42,5 +42,3 @@ budgetability-mobile/
 .claude/dev-pids.json
 .claude/logs/
 
-# Built by mcp-supabase `npm run build:edge` right before deploying the mcp Edge Function
-supabase/functions/mcp/mcp.bundle.mjs

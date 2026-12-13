@@ -14,7 +14,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/index.js",
     "start:http": "node dist/http-node.js",
-    "build:edge": "node scripts/build-edge.mjs",
     "announce": "node scripts/h-announce.mjs",
     "test": "npm run build && node --test --test-concurrency=1 test/server.test.mjs test/http.test.mjs"
   },
@@ -27,7 +26,6 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.14",
     "@types/node": "^22.10.0",
-    "esbuild": "^0.25.12",
     "typescript": "^5.7.2"
   }
 }

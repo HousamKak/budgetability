@@ -1,16 +1,12 @@
 /**
- * Budgetability MCP over Streamable HTTP, for remote hosts like ChatGPT and
- * Claude.ai. Web-standard Request in, Response out, so the same handler runs
- * in a Supabase Edge Function (Deno) and in Node (http-node.ts, tests).
+ * Budgetability MCP over Streamable HTTP. Web-standard Request in, Response
+ * out, so it runs in Node (http-node.ts, tests) or a Workers-style runtime.
+ * Not deployed anywhere: kept as the base for the in-app assistant's backend.
  *
- * Auth follows the MCP authorization spec with Supabase Auth's OAuth 2.1
- * server as the authorization server:
- *  - No or bad token: 401 with WWW-Authenticate pointing at this server's
- *    protected resource metadata, which names Supabase Auth.
- *  - The host runs the OAuth flow (the user signs in and approves on
- *    budgetability.app/oauth/consent) and comes back with an access token.
- *  - Each request runs as that token's user: queries carry the token, so
- *    row-level security limits them to that user's rows.
+ * Auth: every request needs a Supabase access token for the user (the app's
+ * own session token works). No or bad token gets a 401. Each request runs as
+ * that token's user: queries carry the token, so row-level security limits
+ * them to that user's rows.
  *
  * Stateless: a fresh McpServer and transport per request, no sessions.
  */
